@@ -1,0 +1,24 @@
+[
+  {
+    "date": "2026-11-05",
+    "basis": "Date inferred from the original Analyst View. Individual scoring dates were not recorded.",
+    "factors": {
+      "Iran War & Hormuz Risk": {
+        "score": 8,
+        "note": "Brent fell ~16% this week to ~$94 on Republican midterm losses and Trump ruling out immediate strikes, but the Oct 30 Hormuz tanker attack and a Brent settle of $117.64 are days old. Hormuz crossings were 5 and 12 on Oct 17-18 (Windward) vs ~125 pre-war; Reuters says flows have since improved. No agreement text confirmed."
+      },
+      "Middle East Conflict Risk": {
+        "score": 8,
+        "note": "Houthi attacks on Saudi oil facilities, plus the Houthi naval blockade on Saudi Arabia declared July 20, widen the war beyond Hormuz. US ordered non-emergency staff out of Saudi Arabia (effective Oct 23). Saudi output fell ~1.9 mb/d in August. Qatari mediators returned to Tehran Oct 30."
+      },
+      "Russia Supply Disruption": {
+        "score": 6,
+        "note": "Ukrainian strikes on Russian refineries keep refining margins elevated, and the Black Sea has become one of the deadliest areas for seafarers (Oct 9). Market attention remains on Iran, so the Russia premium is secondary."
+      },
+      "US Energy Policy Uncertainty": {
+        "score": 7,
+        "note": "Republican losses in the Nov 3 midterms are read as limiting Trump's room for escalation, but direction is unclear: Iran has not replied to a letter from VP Vance (media reports). US SPR was below 300 mb in August, lowest since 1983. Analysts warn the oil surge could feed into inflation and monetary policy."
+      }
+    }
+  }
+]
