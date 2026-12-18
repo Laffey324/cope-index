@@ -34,7 +34,7 @@ class Tests(unittest.TestCase):
         with patch.dict(os.environ,COPE_OFFLINE='1'):
             app=AppTest.from_file('app.py').run(timeout=15)
             self.assertFalse(app.exception)
-            self.assertEqual([x.value for x in app.metric][1:],['—']*3)
+            self.assertEqual([x.value for x in app.metric][:3],['—']*3)
     def test_mock(self):
         df=pd.DataFrame({'Close':[11.,12.]},index=pd.date_range('2026-01-01',periods=2))
         with patch.dict(os.environ,COPE_OFFLINE='0'),patch('yfinance.Ticker') as ticker,patch('requests.get',side_effect=TimeoutError):

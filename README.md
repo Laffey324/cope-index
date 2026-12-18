@@ -1,41 +1,42 @@
-# COPE Index
+# COPE Index 3.0
+**GoldenWater Data · Zhuoqing Li**  
+[Dashboard](https://cope-index.streamlit.app/) · [Research note](COPE_Hedge_Study.pdf) · [Methods](METHODS.md)
 
-GoldenWater Data · Independent crude oil policy and event risk research by Zhuoqing Li
+## How much WTI offsets Brent risk?
 
-This Streamlit application separates analyst assessments from market observations and news. A page refresh never changes the date of a review. The historical notes are the author's archived commentary and have not been fact-checked. They are not current market guidance.
+A historical producer case compares four hedges for 100,000 barrels of Brent exposure. The fit uses 489 price changes from 2021–22. The comparison uses 245 later observations in 2023. The fitted ratio is frozen before the evaluation period.
 
-## Local launch on macOS
+| Hedge | P&L variance reduction | 95% historical expected shortfall |
+|---|---:|---:|
+| None | 0% | $396,385 |
+| 60% | 71.40% | $228,831 |
+| 100% | 84.10% | $175,692 |
+| Fitted (96.73%) | 84.11% | $178,300 |
 
-Use Python 3.12. From this directory run the following commands.
+The fitted hedge narrowly minimized realized variance among these choices. The full hedge had lower average loss in its worst 13 intervals. One holdout year offers limited evidence about future tail losses.
+
+## Explore
+- **Market data and Fundamentals** compare daily futures, spreads, weekly US crude stocks and historical curves.
+- **Hedge lab** switches between producer and buyer, compares hedge ratios, shocks each leg separately and exports results. The optional market feed compares two futures proxies and uses a different window.
+- **Quant research and Event study** show rolling volatility, concurrent macro sensitivities and raw event moves.
+- **Research archive** separates manual scores from prices. Drop one factor to inspect sensitivity. Archived scores have no demonstrated predictive power.
+
+## Reproduce
+Use Python 3.12 from the project directory.
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m unittest -v
-streamlit run app.py
+python -m unittest
+python -m streamlit run app.py
 ```
 
-For a network-free review after installation, run `COPE_OFFLINE=1 streamlit run app.py`. The tests include simulated timeouts, so timeout logs are expected.
+For a network-free demonstration after installation, run `COPE_OFFLINE=1 python -m streamlit run app.py` and open Hedge lab. Tests deliberately simulate network failures.
 
-## Deployment and rollback
+The included CSV contains paired changes in USD/bbl derived from EIA [Europe Brent spot](https://www.eia.gov/dnav/pet/hist/rbrted.htm) and [Cushing futures contract 1](https://www.eia.gov/dnav/pet/hist/rclc1d.htm). Run `python rebuild.py` in a separate copy to refresh it. Revisions can change the results. The PDF is a fixed snapshot.
 
-Start on a separate Git branch. Copy this folder's contents to the repository root, including .streamlit/config.toml and archive/original.py.txt. Use app.py as the entry file and Python 3.12. Check the preview against the original site before merging. Restore the previous commit to roll back. The archived file is the supplied paste, not a verified byte-for-byte copy of GitHub. No API keys are needed.
+Hedge ratio = covariance of dollar changes divided by hedge variance, bounded to [0,1]. Intervals span 1–5 calendar days. Rolls, asynchronous closes, fractional barrel equivalents and omitted trading costs limit interpretation. This study does not test the analyst score.
 
-## Maintain the index
-
-In reviews.json append a new object for each dated review. Copy the structure, replace the date with the actual UTC review date, and record sources and reasoning in basis and each note. Use exactly four integer scores from 1 to 10. Keep prior records intact. The app rejects duplicate dates, future dates and invalid scores. It marks reviews older than seven days, inferred dates and superseded entries as historical. Seven days is a display convention, not a market threshold. The CSV contains only recorded assessments. No time series is reconstructed from present-day judgments.
-
-The original dashboard used separate thresholds in the header and factor guide. This version applies the factor guide to the exact mean. A rating of 1–3 denotes limited supply impact, 4–6 meaningful disruption with alternatives, 7–9 a major disruption with limited substitutes, and 10 an extreme shock. Each factor has 25% weight. No automated trading recommendation or predictive accuracy is implied.
-
-## Data conventions
-
-Yahoo Finance futures symbols BZ=F and CL=F are requested from January 2000 where available. Dates retain the provider's local calendar day. Unadjusted daily closes can be provisional. Contract rolls can affect differences. Spread = Brent minus WTI on shared dates only. Changes compare consecutive available observations. Four days is a staleness flag, not an exchange calendar. Google News RSS items require a dated Google News link within the last seven days at fetch time. Results may vary and either feed can fail. Refresh feeds clears the shared Streamlit feed caches. The app does not persist quotes or articles. Check provider permissions before redistributing data.
-
-## Phase 2 research features
-
-- Fundamentals uses EIA WCESTUS1 in thousands of barrels divided by 1,000. The weekly difference requires a seven-day interval. The moving mean uses 13 observations. EIA RCLC1–4 downloads are optional historical files, cached for a day. The curve uses the last shared observation on or before the selected date. Endpoint slope does not guarantee monotonicity. CSV uploads use Date,M1,M2,M3,M4 in USD/bbl. No uploaded data is saved by this code.
-- Quant research offers 10, 20 and 60 observation volatility windows. Annualized volatility uses the sample standard deviation of log returns multiplied by sqrt(252). The lookback selects the last 63, 126, 252 or 504 valid returns. On aligned observations, OLS regresses the selected oil log return on concurrent DXY and VIX log returns with a constant. The generated Markdown brief requires all four markets. There are no significance tests or predictive claims.
-- Event study uses matched observation numbers relative to session zero. A non-trading reference date rolls forward by up to four days. Relative performance is measured against the preceding shared close. Incomplete windows are labeled. No market adjustment or attribution is implied.
-- The study does not reconstruct missing historical analyst decisions or run a trading backtest. Actual use requires prospective timestamped scores, point-in-time availability and held-out outcomes.
-- Refresh feeds also resets the inventory and historical curve caches. If a source fails, the overview and unrelated sections remain available. Never commit secrets.
+## Add an analyst review
+Run `python record_review.py > draft.json`. Complete the basis, integer ratings, notes and source URLs. Distinguish shipping chokepoints from other regional disruptions to avoid counting the same evidence twice. Run `python record_review.py draft.json` once. Check the diff and publish reviews.json. The UTC timestamp records local creation, not independently verified availability. Keep drafts private.
